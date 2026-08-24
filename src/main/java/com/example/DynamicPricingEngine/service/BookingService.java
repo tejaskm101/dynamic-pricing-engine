@@ -17,14 +17,16 @@ public class BookingService {
     private final BookingRepository bookingRepository;
     private final FlightRepository flightRepository;
     private final FareClassRepository fareClassRepository;
+    private final BookingEventProducer bookingEventProducer;
 
     public BookingService(
             BookingRepository bookingRepository,
             FlightRepository flightRepository,
-            FareClassRepository fareClassRepository) {
+            FareClassRepository fareClassRepository, BookingEventProducer bookingEventProducer) {
         this.bookingRepository = bookingRepository;
         this.flightRepository = flightRepository;
         this.fareClassRepository = fareClassRepository;
+        this.bookingEventProducer = bookingEventProducer;
     }
 
     public List<Booking> getAllBookings() {
@@ -48,6 +50,10 @@ public class BookingService {
         booking.setCustomerId(customerId);
         booking.setBookedAt(LocalDateTime.now());
 
-        return bookingRepository.save(booking);
+        Booking savedBooking = bookingRepository.save(booking);
+
+        bookingEventProducer.publishBookingEvent(flightId);
+
+        return savedBooking;
     }
 }

@@ -15,13 +15,15 @@ public class PricingService {
     private final FlightRepository flightRepository;
     private final BookingRepository bookingRepository;
     private final FareClassRepository fareClassRepository;
+    private final PriceCacheService priceCacheService;
 
     public PricingService(
             FlightRepository flightRepository,
-            BookingRepository bookingRepository, FareClassRepository fareClassRepository) {
+            BookingRepository bookingRepository, FareClassRepository fareClassRepository, PriceCacheService priceCacheService) {
         this.flightRepository = flightRepository;
         this.bookingRepository = bookingRepository;
         this.fareClassRepository = fareClassRepository;
+        this.priceCacheService = priceCacheService;
     }
     //S Calculation
     public double calculateSeatPressure(Long flightId) {
@@ -105,6 +107,12 @@ public class PricingService {
     //Calculate Price
     public double calculatePrice(Long flightId, Long fareClassId) {
 
+        Double cachedPrice = priceCacheService.getPrice(flightId, fareClassId);
+
+        if (cachedPrice != null) {
+            return cachedPrice;
+        }
+
         FareClass fareClass = fareClassRepository.findById(fareClassId)
                 .orElseThrow(() -> new RuntimeException("Fare class not found"));
 
@@ -123,6 +131,14 @@ public class PricingService {
                         + 0.1 * V
         );
 
-        return Math.round(price * 100.0) / 100.0;
+        double roundedPrice = Math.round(price * 100.0) / 100.0;
+
+        priceCacheService.cachePrice(
+                flightId,
+                fareClassId,
+                roundedPrice
+        );
+
+        return roundedPrice;
     }
 }

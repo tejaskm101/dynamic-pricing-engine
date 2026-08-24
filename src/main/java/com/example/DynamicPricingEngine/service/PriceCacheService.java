@@ -1,5 +1,6 @@
 package com.example.DynamicPricingEngine.service;
 
+import com.example.DynamicPricingEngine.dto.PricingResponseDTO;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
@@ -8,20 +9,25 @@ import java.time.Duration;
 @Service
 public class PriceCacheService {
 
-    private final RedisTemplate<String, Double> redisTemplate;
+    private final RedisTemplate<String, PricingResponseDTO> redisTemplate;
 
-    public PriceCacheService(RedisTemplate<String, Double> redisTemplate) {
+    public PriceCacheService(
+            RedisTemplate<String, PricingResponseDTO> redisTemplate) {
         this.redisTemplate = redisTemplate;
     }
 
-    public Double getPrice(Long flightId, Long fareClassId) {
+    public PricingResponseDTO getPrice(
+            Long flightId,
+            Long fareClassId) {
 
         String key = "price:" + flightId + ":" + fareClassId;
 
         return redisTemplate.opsForValue().get(key);
     }
 
-    public void invalidatePrice(Long flightId, Long fareClassId) {
+    public void invalidatePrice(
+            Long flightId,
+            Long fareClassId) {
 
         String key = "price:" + flightId + ":" + fareClassId;
 
@@ -31,13 +37,13 @@ public class PriceCacheService {
     public void cachePrice(
             Long flightId,
             Long fareClassId,
-            Double price) {
+            PricingResponseDTO pricingResponse) {
 
         String key = "price:" + flightId + ":" + fareClassId;
 
         redisTemplate.opsForValue().set(
                 key,
-                price,
+                pricingResponse,
                 Duration.ofSeconds(60)
         );
     }

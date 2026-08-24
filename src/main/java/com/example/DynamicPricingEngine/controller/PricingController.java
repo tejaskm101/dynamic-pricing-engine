@@ -1,5 +1,6 @@
 package com.example.DynamicPricingEngine.controller;
 
+import com.example.DynamicPricingEngine.dto.PricingResponseDTO;
 import com.example.DynamicPricingEngine.service.PricingService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,15 +16,16 @@ public class PricingController {
     }
 
     @GetMapping
-    public ResponseEntity<Double> getPrice(
+    public ResponseEntity<PricingResponseDTO> getPrice(
             @RequestParam Long flightId,
             @RequestParam Long fareClassId) {
 
-        double price = pricingService.calculatePrice(
-                flightId,
-                fareClassId
-        );
+        PricingResponseDTO pricing =
+                pricingService.calculatePrice(
+                        flightId,
+                        fareClassId
+                );
 
-        return ResponseEntity.ok(price);
+        return ResponseEntity.ok(pricing);
     }
 }

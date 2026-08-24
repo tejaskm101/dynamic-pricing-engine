@@ -1,5 +1,6 @@
 package com.example.DynamicPricingEngine.service;
 
+import com.example.DynamicPricingEngine.dto.PricingResponseDTO;
 import com.example.DynamicPricingEngine.entity.FareClass;
 import com.example.DynamicPricingEngine.entity.Flight;
 import com.example.DynamicPricingEngine.repository.BookingRepository;
@@ -105,16 +106,26 @@ public class PricingService {
         return (double) recentBookings / flight.getCapacity();
     }
     //Calculate Price
-    public double calculatePrice(Long flightId, Long fareClassId) {
+    public PricingResponseDTO calculatePrice(
+            Long flightId,
+            Long fareClassId) {
 
-        Double cachedPrice = priceCacheService.getPrice(flightId, fareClassId);
+        PricingResponseDTO cachedPricing =
+                priceCacheService.getPrice(
+                        flightId,
+                        fareClassId
+                );
 
-        if (cachedPrice != null) {
-            return cachedPrice;
+        if (cachedPricing != null) {
+            return cachedPricing;
         }
 
-        FareClass fareClass = fareClassRepository.findById(fareClassId)
-                .orElseThrow(() -> new RuntimeException("Fare class not found"));
+        FareClass fareClass =
+                fareClassRepository.findById(fareClassId)
+                        .orElseThrow(() ->
+                                new RuntimeException(
+                                        "Fare class not found"
+                                ));
 
         double basePrice = fareClass.getPrice();
 
@@ -131,14 +142,27 @@ public class PricingService {
                         + 0.1 * V
         );
 
-        double roundedPrice = Math.round(price * 100.0) / 100.0;
+        double finalPrice =
+                Math.round(price * 100.0) / 100.0;
+
+        PricingResponseDTO pricingResponse =
+                new PricingResponseDTO(
+                        flightId,
+                        fareClass.getName(),
+                        basePrice,
+                        D,
+                        S,
+                        T,
+                        V,
+                        finalPrice
+                );
 
         priceCacheService.cachePrice(
                 flightId,
                 fareClassId,
-                roundedPrice
+                pricingResponse
         );
 
-        return roundedPrice;
+        return pricingResponse;
     }
 }

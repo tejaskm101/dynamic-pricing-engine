@@ -1,5 +1,6 @@
 package com.example.DynamicPricingEngine.controller;
 
+import com.example.DynamicPricingEngine.dto.BookingRequestDTO;
 import com.example.DynamicPricingEngine.entity.Booking;
 import com.example.DynamicPricingEngine.service.BookingService;
 import org.springframework.http.ResponseEntity;
@@ -22,15 +23,13 @@ public class BookingController {
     }
     @PostMapping
     public ResponseEntity<Booking> createBooking(
-            @RequestParam Long flightId,
-            @RequestParam Long fareClassId,
-            @RequestParam String customerId) {
+            @RequestBody BookingRequestDTO request) {
 
         return ResponseEntity.ok(
                 bookingService.createBooking(
-                        flightId,
-                        fareClassId,
-                        customerId
+                        request.getFlightId(),
+                        request.getFareClassId(),
+                        request.getCustomerId()
                 )
         );
     }

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Standalone Gatling project. Deliberately NOT a child of the Spring Boot parent:
+     Boot's BOM pins Netty versions, which can break Gatling at runtime. -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.example</groupId>
+  <artifactId>dynamic-pricing-engine-gatling</artifactId>
+  <version>0.0.1-SNAPSHOT</version>
+
+  <properties>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <!-- Bump these to the latest releases if you like -->
+    <gatling.version>3.15.1</gatling.version>
+    <gatling-maven-plugin.version>4.21.7</gatling-maven-plugin.version>
+    <!-- Which simulation to run; override with -Dsim=perf.PricingCacheSimulation -->
+    <sim>perf.PricingEngineSimulation</sim>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>io.gatling.highcharts</groupId>
+      <artifactId>gatling-charts-highcharts</artifactId>
+      <version>${gatling.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>io.gatling</groupId>
+        <artifactId>gatling-maven-plugin</artifactId>
+        <version>${gatling-maven-plugin.version}</version>
+        <configuration>
+          <simulationClass>${sim}</simulationClass>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>
